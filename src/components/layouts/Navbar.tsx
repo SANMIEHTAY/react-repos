@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 
 interface NavbarProps{
     userName:string;
@@ -6,16 +5,50 @@ interface NavbarProps{
 }
 export function Navbar({userName,onLogout}:NavbarProps){
     return (<>
-    <header className="h-16 border-b bg-white px-6 flex item-center">
-        <Link to="/courses" className="text-lg font-bold text-blue-600">
-            Classroom LMS
-        </Link>
-        <div className="flex item-center gap-4">
-            <span className="text-sm text-gray-700">Hello {userName}!!!</span>
-            <button className="px-3 py-1.5 text-sm bg-gray-100 rounded hover:bg-gray-200" 
-                    onClick={onLogout}>
-                Layout
+    <header className="top-header d-flex align-items-center justify-content-between">
+        <div className="d-flex align-items-center gap-3">
+             <button className="menu-btn" id="sidebarToggleBtn" title="Toggle Menu">
+                <i className="bi bi-list fs-4"></i>
             </button>
+            <div className="d-flex align-items-center gap-2">
+                <span className="ace-badge">ACE</span>
+                <span className="brand-title">MyLMS <span>Classroom</span></span>
+            </div>
+        </div>
+        <div className="d-flex align-items-center gap-2">
+            <div className="dropdown">
+                <button className="header-icon-btn" data-bs-toggle="dropdown" aria-expanded="false" title="Create or join a class">
+                    <i className="bi bi-plus-lg"></i>
+                </button>
+                <ul className="dropdown-menu dropdown-menu-end shadow-sm border-0 mt-2">
+                    <li><button className="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#joinClassModal"><i className ="bi bi-box-arrow-in-right me-2 text-primary"></i>Join class</button></li>
+                    <li><button className="dropdown-item py-2" data-bs-toggle="modal" data-bs-target="#createClassModal"><i className="bi bi-plus-square me-2 text-success"></i>Create class</button></li>
+                </ul>
+            </div>
+
+            <div className="dropdown">
+                <button className="header-icon-btn bell-btn position-relative" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+                    <i className="bi bi-bell"></i>
+                    <span className="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+                </button>
+                <div className="dropdown-menu dropdown-menu-end shadow-sm border-0 p-3 mt-2" style={{width: '280px'}}>
+                    <h6 className="fw-bold mb-2">Notifications</h6>
+                    <div className="small text-muted border-top pt-2">
+                        <p className="mb-1 text-dark"><strong>shoonlaenadimoon</strong> posted a new material in <strong>Myanmar</strong>.</p>
+                        <span className="text-muted" style={{fontSize: '0.75rem'}}>2 hours ago</span>
+                    </div>
+                </div>
+            </div>
+
+            <div className="dropdown">
+                <button className="profile-avatar ms-1" data-bs-toggle="dropdown" aria-expanded="false">SH</button>
+                <div className="dropdown-menu dropdown-menu-end shadow-sm border-0 p-3 mt-2 text-center" style={{width: '240px'}}>
+                    <div className="profile-avatar mx-auto mb-2" style={{width: '48px', height: '48px', fontSize: '1.1rem'}}   >SH</div>
+                    <div className="fw-bold">{userName}</div>
+                    <div className="small text-muted mb-3">student@aceclassroom.edu</div>
+                    <button className="btn btn-outline-secondary btn-sm w-100 rounded-pill" onClick={onLogout}>Sign out</button>
+                </div>
+            </div>
         </div>
     </header>
     </>)
