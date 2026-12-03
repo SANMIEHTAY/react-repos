@@ -14,6 +14,7 @@ const NotificationToast = ({
             onClose={onClose}
             delay={2500}
             autohide
+             
         >
             <Toast.Header>
                 <strong className="me-auto">{title}</strong>

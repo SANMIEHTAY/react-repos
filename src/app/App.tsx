@@ -1,9 +1,8 @@
-import { BrowserRouter,Routes, Route, Form } from "react-router-dom"
+import { BrowserRouter,Routes, Route } from "react-router-dom"
 import About from "../pages/About"
-import Home from "../pages/Home"
 import NotFound from "../pages/NotFound"
 import { MainLayout } from "../components/layouts/MainLayout"
-import { CoursePage } from "../pages/CoursePage"
+import { ClassRoomPage } from "../pages/ClassRoomPage"
 
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
@@ -17,8 +16,8 @@ function App() {
       <BrowserRouter>
         <Routes >
           <Route element={<MainLayout/>}>   
-              <Route path="/" element={<Home/>}></Route>       
-              <Route path="/courses" element={<CoursePage/>}></Route>
+              <Route path="/" element={<ClassRoomPage/>}></Route>       
+              <Route path="/courses" element={<ClassRoomPage/>}></Route>
               <Route path="/calendar" element={<About/>}></Route>
           </Route>
           <Route path="/about" element={<About/>}></Route>
