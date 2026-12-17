@@ -9,13 +9,12 @@ interface ClassRoomCardProps{
 
 export function ClassRoomCard({classRoom, bannerColor}:ClassRoomCardProps){
     return (<>
-        {/* <Link to={`/courses/${id}`}>
-            <h2>{title}</h2>
-            <p>{instrauctor}</p>
-        </Link> */}
+        
+       
         <div className="col-12 col-md-6 col-lg-4 class-item">
-            <Card className="class-card">
-             
+            <Link to={`/classrooms/${classRoom.id}`} className="text-decoration-none text-dark"> 
+            
+            <Card className="class-card">  
             <Card.Body>
                <div className={`card-banner ${bannerColor || "banner-green"}`}>
                             <div className="d-flex justify-content-between align-items-start">
@@ -45,7 +44,8 @@ export function ClassRoomCard({classRoom, bannerColor}:ClassRoomCardProps){
                 </div>
             </Card.Footer>
         </Card>
+        </Link>
         </div>
-       
+      
     </>)
 }
