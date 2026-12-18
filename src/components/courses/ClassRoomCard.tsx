@@ -12,7 +12,7 @@ export function ClassRoomCard({classRoom, bannerColor}:ClassRoomCardProps){
         
        
         <div className="col-12 col-md-6 col-lg-4 class-item">
-            <Link to={`/classrooms/${classRoom.id}`} className="text-decoration-none text-dark"> 
+        <Link to={`/classrooms/${classRoom.id}`} className="text-decoration-none text-dark"> 
             
             <Card className="class-card">  
             <Card.Body>
@@ -43,7 +43,7 @@ export function ClassRoomCard({classRoom, bannerColor}:ClassRoomCardProps){
                             </div>
                 </div>
             </Card.Footer>
-        </Card>
+            </Card>
         </Link>
         </div>
       

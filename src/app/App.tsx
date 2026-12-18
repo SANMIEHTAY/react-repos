@@ -7,7 +7,7 @@ import { ClassRoomPage } from "../pages/ClassRoomPage"
 import 'bootstrap/dist/css/bootstrap.min.css'
 import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import './App.css'
-import ClassRoomForm from "../pages/ClassRoomForm"
+// import ClassRoomForm from "../pages/ClassRoomForm"
 import AssignmentForm from "../pages/AssignmentForm"
 import ClassRoomDetails from "../pages/ClassRoomDetails"
 
@@ -20,7 +20,7 @@ function App() {
           <Route element={<MainLayout/>}>   
               <Route path="/" element={<ClassRoomPage/>}></Route>       
               <Route path="/classrooms" element={<ClassRoomPage/>}></Route>
-              <Route path="/classrooms/create" element={<ClassRoomForm/>}></Route>
+             
               <Route path="/classrooms/:id" element={<ClassRoomDetails/>}></Route>
               <Route path="/calendar" element={<About/>}></Route>
           </Route>
