@@ -1,4 +1,4 @@
-import type { ClassRoom } from "../types/ClassRoom";
+import type { ClassRoom, ClassRoomDetails } from "../types/ClassRoom";
 import { httpClient } from "./api";
 export const classroomService = {
     getAll:async():Promise<ClassRoom[]>=>{
@@ -7,8 +7,8 @@ export const classroomService = {
         console.log("response.data",response.data);
         return response.data;
     },
-    getById:async(id:string):Promise<ClassRoom>=>{
-        const response=await httpClient.get<ClassRoom>(`/classrooms/${id}`);
+    getById:async(id:string):Promise<ClassRoomDetails>=>{
+        const response=await httpClient.get<ClassRoomDetails>(`/classrooms/${id}`);
         return response.data;
     },
     create:async(classRoom:ClassRoom):Promise<ClassRoom>=>{

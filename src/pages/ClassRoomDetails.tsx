@@ -1,19 +1,43 @@
 // 
 //</div>
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus,FileText } from "lucide-react"
 import { ListGroup} from "react-bootstrap";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
+import type { ClassRoomDetails } from "../types/ClassRoom";
+import { classroomService } from "../services/classroomService";
+
 function ClassRoomDetails(){
     const [showCreateMenu, setShowCreateMenu] = useState(false);
     
+    //backend data
+    const [classRoomDetails,setClassRoomDetails]=useState<ClassRoomDetails>();
+    const [loading,setLoading]=useState<boolean>(true);
+    const [error,setError]=useState<string | null>(null);
+    const {id}=useParams<{id:string}>();
+    const classroomId: string = id!;
+    useEffect(()=>{
+            classroomService.getById(classroomId)
+            .then(data=>{
+                setClassRoomDetails(data);
+            })
+            .catch(err=>{
+                console.error("Error fetching classroomdetail:", err);
+                setError("Failed to fetch classroomdetail.");
+            })
+            .finally(()=>{
+                setLoading(false);
+            })
+        },[])
+        if(loading){
+            return <div>Loading...</div>
+        }
+        if(error){
+            return <div>{error}</div>
+        }
     return (<>
         <h2>ClassRoom Details</h2>
-        
-        
-        
-       
-            
+    
             <button
             type='button'
             onClick={() => setShowCreateMenu((prev) => !prev)}
@@ -37,6 +61,19 @@ function ClassRoomDetails(){
                     
                 </div>
             )}
+            <hr/>
+            <div>
+                <h4>ClassRoom Details</h4>
+                <div>Code {classRoomDetails?.classCode}</div>
+                <div>Name {classRoomDetails?.className}</div>
+                <div>Instructor {classRoomDetails?.instructor}</div>
+                <div>
+                    Topics :
+                    {classRoomDetails?.topics.map((topic)=>(
+                                       <div key={topic.id}>{topic.name} </div> 
+                                    ))}
+                </div>
+            </div>
        
         
     </>)

@@ -1,32 +1,10 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useReducer, type ChangeEvent, type FormEvent } from 'react';
 import {
   X,
   ClipboardList,
   ChevronDown,
-  Bold,
-  Italic,
-  Underline,
-  List,
-  RemoveFormatting,
-  Plus,
-  Upload,
-  Link2,
-  HardDrive,
-  FileText,
-  Presentation,
-  Table,
-  PenTool,
-  FileQuestion,
-  Users,
-  Check,
-  Calendar,
-  Clock,
-  Info,
-  Trash2,
-  CheckCircle2,
-  Award,
-  PlaySquare
 } from 'lucide-react';
+import type { AssignmentInput } from '../types/Assignment';
 
 // Mock Data for Classes, Students, and Topics
 const MOCK_CLASSES = [
@@ -49,76 +27,136 @@ const INITIAL_TOPICS = [
   'Hands-on Labs',
   'Capstone Projects'
 ];
-
 const PERMISSION_OPTIONS = [
   { value: 'view', label: 'Students can view file' },
   { value: 'edit', label: 'Students can edit file' },
   { value: 'copy', label: 'Make a copy for each student' }
 ];
 
+export interface FormState {
+    values: AssignmentInput;
+    errors: Record<string, string>;
+    isSubmitted: boolean;
+    save: AssignmentInput | null;
+}
+type FormAction =
+    | { type: 'CHANGE_INPUT'; field: keyof AssignmentInput, payload: string |number |string[] }
+    | { type: 'SET_ERRORS'; payload: Record<string, string> }
+    | { type: 'SUBMIT_SUCCESS'; payload: AssignmentInput }
+    | { type: 'RESET_FORM' }
+
+const initialState: FormState = {
+    values: {
+        
+        title: '',
+        instructions: '',
+        classroomId:2,
+        students: []
+    },
+    errors: {} as Record<string, string>,
+    isSubmitted: false,
+    save: null
+}
+function formReducer(state: FormState, action: FormAction) {
+    switch (action.type) {
+        case 'CHANGE_INPUT':
+            return {
+                ...state,
+                values: {
+                    ...state.values,
+                    [action.field]: action.payload
+                },
+                errors: {
+                    ...state.errors,
+                    [action.field]: ''
+                }
+            };
+        case 'SET_ERRORS':
+            return {
+                ...state,
+                errors: action.payload
+            };
+        case 'SUBMIT_SUCCESS':
+            console.log("success")
+            return {
+                ...state,
+                isSubmitted: true,
+                errors: {},
+                save: action.payload
+            };
+        case 'RESET_FORM': return initialState;
+        default: return state;
+    }
+}
 export default function AssignmentForm() {
   
-  return (
-    <div className="min-h-screen bg-[#f8f9fa] text-[#3c4043] font-sans antialiased flex flex-col">
-      {/* Top Action Bar (Google Classroom Header) */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#dadce0] px-4 sm:px-6 h-16 flex items-center justify-between">
-        {/* Left: Close Icon + Assignment Badge & Title */}
-        <div className="flex items-center gap-3 sm:gap-4">
-          <button
-            type="button"
-            onClick={() => alert('Closed editor (draft preserved)')}
-            title="Close"
-            className="p-2 rounded-full text-[#5f6368] hover:bg-[#f1f3f4] transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+   const [state, dispatch] = useReducer(formReducer, initialState);
+    const { values, errors, isSubmitted, save } = state;
+  
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+        const { name, value, type } = e.target;
 
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-[#e8f0fe] text-[#1a73e8] flex items-center justify-center">
-              <ClipboardList className="w-5 h-5" />
-            </div>
-            <h1 className="text-lg sm:text-[22px] font-normal text-[#3c4043] tracking-tight">
-              Assignment
-            </h1>
-          </div>
-        </div>
-
-        {/* Right: Auto-save status + Split Assign Primary Button */}
-        <div className="flex items-center gap-3 sm:gap-5">
-          <span className="text-xs sm:text-sm text-[#5f6368] hidden xs:inline-block select-none">
+        const payload =value
             
-          </span>
+        dispatch({
+            type: 'CHANGE_INPUT',
+            field: name as keyof AssignmentInput,
+            payload,
+        });
+    }
+    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        const newErrors: Record<string, string> = {};
 
-          {/* Split Button Container */}
-          <div className="relative inline-flex rounded-md shadow-xs" >
-            <button
-              type="button"
-              
-              className={`px-5 py-2 text-sm font-medium rounded-l-md transition-colors flex items-center gap-2 bg-[#e8eaed] text-[#80868b] cursor-not-allowed`}
-            >
-              Assign
-            </button>
-            <button
-              type="button"
-              
-              
-              aria-label="More assign options"
-              className={`px-2.5 py-2 rounded-r-md border-l transition-colors text-[#80868b] border-[#dadce0] cursor-not-allowed bg-[#e8eaed] text-[#80868b] border-[#dadce0] cursor-not-allowed`}
-            >
-              <ChevronDown className="w-4 h-4" />
-            </button>
+        if (!values.title.trim()) {
+            newErrors.title = 'title is required.';
+        }
+        
+        if (!values.classroomId) {
+            newErrors.classroomId = 'classroomId is > 0.';
+        }
 
-           
-          </div>
-        </div>
-      </header>
+        if (Object.keys(newErrors).length > 0) {
+            dispatch({ type: 'SET_ERRORS', payload: newErrors });
+            return;
+        }
 
-      {/* Main Two-Column Responsive Layout */}
-      <main className="flex-1 max-w-[1360px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12">
-     
-       
-      </main>
+        const newAssignment: AssignmentInput = {
+            
+            title: values.title,
+            classroomId:2,
+            instructions: values.instructions,
+            students: []
+        };
 
-    </div>
-  );
+        dispatch({ type: 'SUBMIT_SUCCESS', payload: newAssignment });
+    }
+    return (
+        <>
+            <form onSubmit={handleSubmit}>
+                <div>
+                    <label >Name</label>
+                    <input type="text"
+                        name="name"
+                        onChange={handleChange}
+                        value={values.title} />
+                    {errors.title && <span>{errors.title}</span>}
+                </div>
+                <div>
+                    <label >Price</label>
+                    <input type="number"
+                        name="price"
+                        onChange={handleChange}
+                        value={values.instructions} />
+                    {errors.instructions && <span>{errors.instructions}</span>}
+                </div>
+                <div>
+                    <label >students</label>
+                  
+                </div>
+                <div>
+
+                </div>
+            </form>
+        </>)
 }
