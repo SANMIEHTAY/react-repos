@@ -9,7 +9,8 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import './App.css'
 // import ClassRoomForm from "../pages/ClassRoomForm"
 import AssignmentForm from "../pages/AssignmentForm"
-import ClassRoomDetails from "../pages/ClassRoomDetails"
+import ClassRoomDetailsPage from "../pages/ClassRoomDetailsPage"
+
 
 function App() {
  
@@ -21,7 +22,7 @@ function App() {
               <Route path="/" element={<ClassRoomPage/>}></Route>       
               <Route path="/classrooms" element={<ClassRoomPage/>}></Route>
              
-              <Route path="/classrooms/:id" element={<ClassRoomDetails/>}></Route>
+              <Route path="/classrooms/:id" element={<ClassRoomDetailsPage/>}></Route>
               <Route path="/calendar" element={<About/>}></Route>
           </Route>
           <Route path="/assignments" element={<AssignmentForm/>}></Route>

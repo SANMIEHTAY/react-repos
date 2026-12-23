@@ -1,10 +1,7 @@
 import { useState, useEffect, useRef, useReducer, type ChangeEvent, type FormEvent } from 'react';
-import {
-  X,
-  ClipboardList,
-  ChevronDown,
-} from 'lucide-react';
+
 import type { AssignmentInput } from '../types/Assignment';
+import { assignmentService } from '../services/assignmentService';
 
 // Mock Data for Classes, Students, and Topics
 const MOCK_CLASSES = [
@@ -40,18 +37,18 @@ export interface FormState {
     save: AssignmentInput | null;
 }
 type FormAction =
-    | { type: 'CHANGE_INPUT'; field: keyof AssignmentInput, payload: string |number |string[] }
+    | { type: 'CHANGE_INPUT'; field: keyof AssignmentInput, payload: string |number |string[]|boolean }
     | { type: 'SET_ERRORS'; payload: Record<string, string> }
     | { type: 'SUBMIT_SUCCESS'; payload: AssignmentInput }
     | { type: 'RESET_FORM' }
 
 const initialState: FormState = {
     values: {
-        
         title: '',
         instructions: '',
-        classroomId:2,
-        students: []
+        classRoomId:'',
+        studentIds: [],
+        isActive:true,
     },
     errors: {} as Record<string, string>,
     isSubmitted: false,
@@ -90,13 +87,15 @@ function formReducer(state: FormState, action: FormAction) {
 }
 export default function AssignmentForm() {
   
-   const [state, dispatch] = useReducer(formReducer, initialState);
-    const { values, errors, isSubmitted, save } = state;
+   const [formState, dispatch] = useReducer(formReducer, initialState);
+   const { values, errors, isSubmitted, save } = formState;
   
-    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement|HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
-
-        const payload =value
+        
+        //const payload =value
+        const payload= type==='checkbox' && e.target instanceof HTMLInputElement
+                    ? e.target.checked:value
             
         dispatch({
             type: 'CHANGE_INPUT',
@@ -107,13 +106,13 @@ export default function AssignmentForm() {
     const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
         const newErrors: Record<string, string> = {};
-
+        
         if (!values.title.trim()) {
             newErrors.title = 'title is required.';
         }
         
-        if (!values.classroomId) {
-            newErrors.classroomId = 'classroomId is > 0.';
+        if (!values.classRoomId.trim()) {
+            newErrors.classRoomId = 'Please select classroom.';
         }
 
         if (Object.keys(newErrors).length > 0) {
@@ -122,40 +121,79 @@ export default function AssignmentForm() {
         }
 
         const newAssignment: AssignmentInput = {
-            
             title: values.title,
-            classroomId:2,
+            classRoomId:values.classRoomId,
             instructions: values.instructions,
-            students: []
+            studentIds: [],
+            isActive:values.isActive
         };
 
-        dispatch({ type: 'SUBMIT_SUCCESS', payload: newAssignment });
+        assignmentService.create(newAssignment)
+        .then(data=>{
+            console.log(data);
+            dispatch({ type: 'SUBMIT_SUCCESS', payload: newAssignment });
+            dispatch({ type: 'RESET_FORM' });
+        })
+        .catch(err=>{
+            console.error("Error fetching classrooms:", err);
+           newErrors.postRequest = 'Requesting error';
+           dispatch({ type: 'SET_ERRORS', payload: newErrors })
+        })
+        .finally(()=>{
+            
+        }) 
+
+
     }
     return (
         <>
             <form onSubmit={handleSubmit}>
                 <div>
-                    <label >Name</label>
+                    <label >Title</label>
                     <input type="text"
-                        name="name"
+                        name="title"
                         onChange={handleChange}
                         value={values.title} />
-                    {errors.title && <span>{errors.title}</span>}
+                    {errors.title && <span className='text-danger'>{errors.title}</span>}
                 </div>
                 <div>
-                    <label >Price</label>
-                    <input type="number"
-                        name="price"
+                    <label >Instrucitons:</label>
+                    <textarea 
+                        name="instructions"
                         onChange={handleChange}
-                        value={values.instructions} />
-                    {errors.instructions && <span>{errors.instructions}</span>}
+                        value={values.instructions}></textarea>
+                    
                 </div>
                 <div>
-                    <label >students</label>
-                  
+                    <label >ClassRoom: </label>
+                     <select
+                                name="classRoomId"
+                                onChange={handleChange}
+                                value={values.classRoomId}>
+                                    <option value=''>select classroom </option>
+                                    {
+                                        MOCK_CLASSES.map((classRoom)=>(
+                                            <option key={classRoom.id} value={classRoom.id}>{classRoom.name}</option>
+                                        ))
+                                    }
+                                
+                    </select>
+                    {errors.classRoomId && <span className='text-danger'>{errors.classRoomId}</span>}
                 </div>
                 <div>
-
+                     <label >
+                                <input type="checkbox"
+                                    name="isActive"
+                                    onChange={handleChange}
+                                    checked={values.isActive} />
+                                Active
+                            </label>
+                </div>
+                <div>
+                      <div>
+                            <input type="submit" value="Submit" />
+                            <input type="button" value="Reset" onClick={() => dispatch({ type: 'RESET_FORM' })} />
+                        </div>                  
                 </div>
             </form>
         </>)
